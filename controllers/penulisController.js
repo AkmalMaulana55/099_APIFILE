@@ -1,7 +1,7 @@
 const db = require('../models');
 const bycrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const penulis = db.Penulis;
+const Penulis = db.Penulis;
 
 async function register(req, res) {
     try {
@@ -12,7 +12,7 @@ async function register(req, res) {
             });
         }
 
-        const existingPenulis = await penulis.findOne({ 
+        const existingPenulis = await Penulis.findOne({ 
             where: { email } 
         });
 
@@ -23,7 +23,7 @@ async function register(req, res) {
         }
 
         const hashedPassword = await bycrypt.hash(password, 10);
-        const penulis = await penulis.create({
+        const penulis = await Penulis.create({
             nama,
             email,
             password: hashedPassword
@@ -51,7 +51,7 @@ async function login(req, res) {
             });
         }
 
-        const penulis = await penulis.findOne({
+        const penulis = await Penulis.findOne({
             where: { email }
         });
 

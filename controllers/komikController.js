@@ -8,18 +8,65 @@ async function getAll(req, res) {
         const komiks = await komik.findAll({
             include: [
                 {
-                    model: penulis,
+                    model: Penulis,
                     as: "penulis",
                     attributes: ["id", "nama", "email"]
                 },
                 {
-                    model: genre,
+                    model: Genre,
                     as: "genre",
                     through: { attributes: [] }
                 }
             ]
         });
         return res.status(200).json(komiks);
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+}
+
+async function create(req, res) {
+    try {
+        const { judul, sinopsis, tahun_terbit, penulis_id, genre_ids } = req.body;
+        const penulis = await db.Penulis.findByPk(penulis_id);
+        if (!penulis) {
+            return res.status(404).json({ message: 'Penulis tidak ditemukan.' });
+        }
+
+        const gambar = req.file ? req.file.filename : null;
+        const komik = await komik.create({
+            judul,
+            sinopsis,
+            tahun_terbit,
+            penulis_id,
+            gambar
+        });
+
+        if (genre_ids) {
+            const parsedGenres = Array.isArray(genre_ids) ? genre_ids : [genre_ids];
+            const genres = await genre.findAll({ where: { id: parsedGenres } });
+            await komik.setGenre(genres);
+        }
+
+        const result = await komik.findByPk(komik.id, {
+            include: [
+                {
+                    model: Penulis,
+                    as: "penulis",
+                    attributes: ["id", "nama", "email"]
+                },
+                {
+                    model: Genre,
+                    as: "genre",
+                    through: { attributes: [] }
+                }
+            ]
+        });
+        
+        return res.status(201).json({
+            message: 'Komik berhasil ditambahkan.',
+            data: result
+        });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
